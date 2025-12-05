@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>生成应用图标</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            text-align: center;
+            margin: 20px;
+        }
+        .icon-container {
+            margin: 20px 0;
+        }
+        svg {
+            border: 1px solid #ddd;
+            margin: 10px;
+        }
+        button {
+            padding: 10px 20px;
+            font-size: 16px;
+            background-color: #4a90e2;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        button:hover {
+            background-color: #357abd;
+        }
+    </style>
+</head>
+<body>
+    <h1>应用图标生成器</h1>
+    <p>右键点击下方图标，选择"保存图片"，保存为相应的文件名。</p>
+    
+    <div class="icon-container">
+        <h3>192x192 像素 (icon-192x192.png)</h3>
+        <svg width="192" height="192" viewBox="0 0 192 192" xmlns="http://www.w3.org/2000/svg">
+            <rect width="192" height="192" fill="#4a90e2"/>
+            <text x="96" y="100" font-family="Arial, sans-serif" font-size="48" fill="white" text-anchor="middle" font-weight="bold">记</text>
+            <text x="96" y="150" font-family="Arial, sans-serif" font-size="32" fill="white" text-anchor="middle" font-weight="bold">账本</text>
+        </svg>
+    </div>
+    
+    <div class="icon-container">
+        <h3>512x512 像素 (icon-512x512.png)</h3>
+        <svg width="512" height="512" viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg">
+            <rect width="512" height="512" fill="#4a90e2"/>
+            <text x="256" y="270" font-family="Arial, sans-serif" font-size="128" fill="white" text-anchor="middle" font-weight="bold">记</text>
+            <text x="256" y="400" font-family="Arial, sans-serif" font-size="86" fill="white" text-anchor="middle" font-weight="bold">账本</text>
+        </svg>
+    </div>
+    
+    <button onclick="window.print()">打印页面</button>
+    
+    <h2>使用说明：</h2>
+    <ol>
+        <li>在浏览器中打开此页面</li>
+        <li>右键点击每个图标，选择"保存图片"</li>
+        <li>将192x192的图标保存为 "icon-192x192.png"</li>
+        <li>将512x512的图标保存为 "icon-512x512.png"</li>
+        <li>将这两个文件放在记账本应用的根目录下</li>
+    </ol>
+</body>
+</html>

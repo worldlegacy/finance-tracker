@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>记账本</title>
+    <!-- PWA 相关元标签 -->
+    <meta name="theme-color" content="#4a90e2">
+    <meta name="description" content="一个简单易用的网页版记账本应用，帮助你记录和管理日常收支">
+    
+    <!-- 苹果设备特定元标签 -->
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="记账本">
+    <link rel="apple-touch-icon" href="./icon-192x192.png">
+    
+    <!-- PWA 配置文件 -->
+    <link rel="manifest" href="./manifest.json">
+    
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="app-container">
+        <header class="app-header">
+            <h1>记账本</h1>
+            <nav class="nav-tabs">
+                <button class="tab-btn active" data-tab="record">收支明细</button>
+                <button class="tab-btn" data-tab="summary">月度汇总</button>
+                <button class="tab-btn" data-tab="trend">年度趋势</button>
+                <button class="tab-btn" data-tab="budget">预算管理</button>
+            </nav>
+        </header>
+
+        <main class="app-main">
+            <!-- 收支明细记录表 -->
+            <section id="record" class="tab-content active">
+                <div class="section-header">
+                    <h2>收支明细记录</h2>
+                    <button id="add-record-btn" class="btn-primary">添加记录</button>
+                </div>
+                
+                <!-- 添加记录表单 -->
+                <div id="add-record-form" class="form-container" style="display: none;">
+                    <form id="record-form">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="date">日期</label>
+                                <input type="date" id="date" name="date" required>
+                            </div>
+                            <div class="form-group">
+                                <label>收支类型</label>
+                                <div class="radio-group">
+                                    <label><input type="radio" name="type" value="income" checked> 收入</label>
+                                    <label><input type="radio" name="type" value="expense"> 支出</label>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="category">分类</label>
+                                <select id="category" name="category" required>
+                                    <!-- 动态生成分类选项 -->
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="amount">金额（元）</label>
+                                <input type="number" id="amount" name="amount" step="0.01" min="0" required>
+                            </div>
+                        </div>
+                        
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="payment-method">支付方式</label>
+                                <select id="payment-method" name="paymentMethod">
+                                    <option value="现金">现金</option>
+                                    <option value="微信">微信</option>
+                                    <option value="支付宝">支付宝</option>
+                                    <option value="银行卡">银行卡</option>
+                                    <option value="信用卡">信用卡</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="description">对方 / 用途</label>
+                                <input type="text" id="description" name="description">
+                            </div>
+                        </div>
+                        
+                        <div class="form-row">
+                            <div class="form-group full-width">
+                                <label for="remark">备注（可选）</label>
+                                <textarea id="remark" name="remark" rows="2"></textarea>
+                            </div>
+                        </div>
+                        
+                        <div class="form-actions">
+                            <button type="submit" class="btn-primary">保存</button>
+                            <button type="button" id="cancel-btn" class="btn-secondary">取消</button>
+                        </div>
+                    </form>
+                </div>
+                
+                <!-- 筛选条件 -->
+                <div class="filter-section">
+                    <div class="filter-row">
+                        <div class="filter-group">
+                            <label for="filter-month">月份：</label>
+                            <select id="filter-month">
+                                <option value="">全部</option>
+                                <!-- 动态生成月份选项 -->
+                            </select>
+                        </div>
+                        <div class="filter-group">
+                            <label for="filter-type">类型：</label>
+                            <select id="filter-type">
+                                <option value="">全部</option>
+                                <option value="income">收入</option>
+                                <option value="expense">支出</option>
+                            </select>
+                        </div>
+                        <div class="filter-group">
+                            <label for="filter-category">分类：</label>
+                            <select id="filter-category">
+                                <option value="">全部</option>
+                                <!-- 动态生成分类选项 -->
+                            </select>
+                        </div>
+                        <button id="reset-filter" class="btn-secondary">重置筛选</button>
+                    </div>
+                </div>
+                
+                <!-- 明细表格 -->
+                <div class="table-container">
+                    <table id="records-table" class="data-table">
+                        <thead>
+                            <tr>
+                                <th>序号</th>
+                                <th>日期</th>
+                                <th>收支类型</th>
+                                <th>分类</th>
+                                <th>金额（元）</th>
+                                <th>支付方式</th>
+                                <th>对方 / 用途</th>
+                                <th>备注</th>
+                                <th>操作</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <!-- 动态生成记录 -->
+                        </tbody>
+                        <tfoot>
+                            <tr>
+                                <td colspan="4">合计</td>
+                                <td id="total-income">收入总计：0.00</td>
+                                <td id="total-expense">支出总计：0.00</td>
+                                <td id="total-balance" colspan="3">本月结余：0.00</td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+            </section>
+
+            <!-- 月度汇总表 -->
+            <section id="summary" class="tab-content">
+                <div class="section-header">
+                    <h2>月度分类汇总</h2>
+                    <div class="summary-controls">
+                        <label for="summary-month">选择月份：</label>
+                        <select id="summary-month">
+                            <!-- 动态生成月份选项 -->
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="summary-container">
+                    <div class="summary-card income">
+                        <h3>收入汇总</h3>
+                        <table class="summary-table">
+                            <thead>
+                                <tr>
+                                    <th>收入分类</th>
+                                    <th>金额（元）</th>
+                                    <th>占总收入比例</th>
+                                </tr>
+                            </thead>
+                            <tbody id="income-summary-body">
+                                <!-- 动态生成收入汇总 -->
+                            </tbody>
+                            <tfoot>
+                                <tr>
+                                    <td>月度总计</td>
+                                    <td id="income-total">0.00</td>
+                                    <td>100%</td>
+                                </tr>
+                            </tfoot>
+                        </table>
+                    </div>
+                    
+                    <div class="summary-card expense">
+                        <h3>支出汇总</h3>
+                        <table class="summary-table">
+                            <thead>
+                                <tr>
+                                    <th>支出分类</th>
+                                    <th>金额（元）</th>
+                                    <th>占总支出比例</th>
+                                    <th>预算金额（元）</th>
+                                    <th>超支 / 结余</th>
+                                </tr>
+                            </thead>
+                            <tbody id="expense-summary-body">
+                                <!-- 动态生成支出汇总 -->
+                            </tbody>
+                            <tfoot>
+                                <tr>
+                                    <td>月度总计</td>
+                                    <td id="expense-total">0.00</td>
+                                    <td>100%</td>
+                                    <td id="budget-total">0.00</td>
+                                    <td id="budget-diff">0.00</td>
+                                </tr>
+                            </tfoot>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 年度收支趋势表 -->
+            <section id="trend" class="tab-content">
+                <div class="section-header">
+                    <h2>年度收支趋势</h2>
+                    <div class="trend-controls">
+                        <label for="trend-year">选择年份：</label>
+                        <select id="trend-year">
+                            <!-- 动态生成年份选项 -->
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="trend-container">
+                    <div id="trend-chart" class="trend-chart">
+                        <!-- 动态生成趋势图 -->
+                    </div>
+                    
+                    <table id="trend-table" class="data-table">
+                        <thead>
+                            <tr>
+                                <th>月份</th>
+                                <th>总收入（元）</th>
+                                <th>总支出（元）</th>
+                                <th>月度结余（元）</th>
+                                <th>累计结余（元）</th>
+                                <th>备注</th>
+                            </tr>
+                        </thead>
+                        <tbody id="trend-table-body">
+                            <!-- 动态生成趋势数据 -->
+                        </tbody>
+                        <tfoot>
+                            <tr>
+                                <td>年度总计</td>
+                                <td id="yearly-income">0.00</td>
+                                <td id="yearly-expense">0.00</td>
+                                <td id="yearly-balance">0.00</td>
+                                <td id="cumulative-balance">0.00</td>
+                                <td></td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+            </section>
+
+            <!-- 预算管理表 -->
+            <section id="budget" class="tab-content">
+                <div class="section-header">
+                    <h2>预算管理</h2>
+                    <div class="budget-controls">
+                        <label for="budget-period">预算周期：</label>
+                        <select id="budget-period">
+                            <option value="monthly">月度</option>
+                            <option value="quarterly">季度</option>
+                            <option value="yearly">年度</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <table id="budget-table" class="data-table">
+                    <thead>
+                        <tr>
+                            <th>支出分类</th>
+                            <th>预算金额（元）</th>
+                            <th>实际支出（元）</th>
+                            <th>剩余预算（元）</th>
+                            <th>超支金额（元）</th>
+                            <th>调整建议</th>
+                            <th>操作</th>
+                        </tr>
+                    </thead>
+                    <tbody id="budget-table-body">
+                        <!-- 动态生成预算数据 -->
+                    </tbody>
+                    <tfoot>
+                        <tr>
+                            <td>合计</td>
+                            <td id="total-budget">0.00</td>
+                            <td id="total-actual">0.00</td>
+                            <td id="total-remaining">0.00</td>
+                            <td id="total-overspent">0.00</td>
+                            <td colspan="2"></td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </section>
+        </main>
+
+        <footer class="app-footer">
+            <p>&copy; 202X 记账本 - 记录美好生活</p>
+        </footer>
+    </div>
+
+    <!-- 模态框 -->
+    <div id="modal" class="modal" style="display: none;">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="modal-title">编辑记录</h3>
+                <button class="close-btn" id="close-modal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <!-- 模态框内容将动态生成 -->
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
