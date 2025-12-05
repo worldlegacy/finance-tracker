@@ -1,0 +1,17 @@
+{
+  "name": "finance-tracker",
+  "version": "1.0.0",
+  "main": "script.js",
+  "homepage": "https://worldlegacy.github.io/finance-tracker",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "deploy": "gh-pages -d ."
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "description": "一个简单易用的网页版记账本应用，帮助你记录和管理日常收支",
+  "devDependencies": {
+    "gh-pages": "^6.1.1"
+  }
+}
